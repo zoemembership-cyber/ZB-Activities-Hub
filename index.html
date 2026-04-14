@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZB Activities Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f2;color:#1a1a18;min-height:100vh}
+.page{max-width:700px;margin:0 auto;padding:1.5rem 1rem}
+
+/* header */
+.hdr{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid #e0dfd9}
+.logo{width:40px;height:40px;background:#e1f5ee;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hdr-text h1{font-size:17px;font-weight:600}
+.hdr-text p{font-size:12px;color:#888;margin-top:2px}
+.hdr-user{margin-left:auto;text-align:right;font-size:12px;color:#888;line-height:1.6}
+.hdr-user b{color:#1a1a18;display:block}
+.hdr-user span{color:#1d9e75;cursor:pointer}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+.stat{background:#fff;border:1px solid #e0dfd9;border-radius:10px;padding:10px 12px}
+.stat-n{font-size:20px;font-weight:600}
+.stat-l{font-size:11px;color:#aaa;margin-top:2px}
+
+/* gate */
+.gate{background:#eeede8;border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:1.25rem}
+.gate h2{font-size:14px;font-weight:600;margin-bottom:4px}
+.gate p{font-size:13px;color:#666;margin-bottom:10px}
+.gate-row{display:flex;gap:8px}
+.gate-row input{flex:1;padding:8px 10px;border-radius:8px;border:1px solid #ccc;font-size:13px;font-family:inherit;background:#fff}
+.gate-row input:focus{outline:none;border-color:#1d9e75}
+
+/* tabs */
+.tabs{display:flex;border-bottom:1px solid #e0dfd9;margin-bottom:1.25rem}
+.tab{padding:9px 16px;font-size:13px;font-weight:500;border:none;background:transparent;color:#aaa;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;font-family:inherit}
+.tab.on{color:#1d9e75;border-bottom-color:#1d9e75}
+
+/* cards */
+.card{background:#fff;border:1px solid #e0dfd9;border-radius:12px;padding:1rem 1.25rem;margin-bottom:10px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.card-title{font-size:14px;font-weight:600;line-height:1.4;flex:1}
+.card-desc{font-size:13px;color:#666;line-height:1.5;margin-bottom:8px}
+.badge{display:inline-flex;font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px}
+.b-voting{background:#faeeda;color:#633806}
+.b-approved{background:#e1f5ee;color:#085041}
+.b-scheduled{background:#eeedfe;color:#3c3489}
+.tag{display:inline-flex;font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px}
+.tag-garden{background:#eaf3de;color:#27500a}
+.tag-tech{background:#eeedfe;color:#3c3489}
+.tag-arts{background:#fbeaf0;color:#72243e}
+.tag-wellness{background:#faeeda;color:#633806}
+.tag-cooking{background:#faece7;color:#712b13}
+.tag-language{background:#e6f1fb;color:#0c447c}
+.tag-other{background:#f1efe8;color:#444}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#aaa;margin-bottom:10px}
+.dot{width:3px;height:3px;border-radius:50%;background:#ccc}
+
+/* interest row */
+.int-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid #f0efe9}
+.int-info{font-size:13px;color:#666}
+.int-info b{color:#1a1a18}
+.int-bar{height:4px;background:#f0efe9;border-radius:2px;margin-top:6px;overflow:hidden}
+.int-fill{height:100%;background:#1d9e75;border-radius:2px}
+
+/* date grid */
+.date-sec{padding-top:10px;border-top:1px solid #f0efe9;margin-top:10px}
+.date-sec-lbl{font-size:11px;font-weight:500;color:#aaa;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.date-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px;margin-bottom:6px}
+.dopt{border:1px solid #ddd;border-radius:8px;padding:8px 10px;cursor:pointer;transition:border-color .15s;position:relative}
+.dopt:hover{border-color:#9fe1cb}
+.dopt.mine{background:#e1f5ee;border-color:#5dcaa5}
+.dopt.top{background:#eeedfe;border-color:#7f77dd}
+.dopt-lbl{font-size:13px;font-weight:500}
+.dopt-time{font-size:11px;color:#888;margin-top:1px}
+.dopt-cnt{font-size:11px;color:#aaa;margin-top:4px}
+.dopt-bar{height:3px;background:#f0efe9;border-radius:2px;margin-top:4px;overflow:hidden}
+.dopt-fill{height:100%;background:#1d9e75;border-radius:2px}
+.dopt.top .dopt-fill{background:#7f77dd}
+.top-lbl{position:absolute;top:4px;right:6px;font-size:10px;color:#534ab7;font-weight:600}
+.suggest-row{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.suggest-row input{flex:1;min-width:110px;padding:5px 8px;border-radius:8px;border:1px solid #ddd;font-size:12px;font-family:inherit;background:#fff}
+.suggest-row input:focus{outline:none;border-color:#1d9e75}
+.suggest-row button{padding:5px 10px;border-radius:20px;font-size:12px;border:1px solid #ddd;background:#fff;cursor:pointer;font-family:inherit}
+.suggest-row button:hover{background:#f5f5f2}
+.link{font-size:12px;color:#1d9e75;background:none;border:none;cursor:pointer;padding:0;margin-top:4px;display:inline-block;font-family:inherit}
+.link:hover{text-decoration:underline}
+
+/* buttons */
+.btn{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid #ddd;background:#fff;color:#1a1a18;font-family:inherit;white-space:nowrap}
+.btn:hover{background:#f5f5f2}
+.btn.on{background:#e1f5ee;border-color:#5dcaa5;color:#085041}
+.btn.green{background:#1d9e75;color:#fff;border-color:#1d9e75}
+.btn.green:hover{background:#0f6e56}
+.btn.green:disabled{background:#aaa;border-color:#aaa;cursor:not-allowed}
+.btn.purple{background:#534ab7;color:#fff;border-color:#534ab7;font-size:11px}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap}
+.add-card{border:1px dashed #ccc;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;color:#aaa;font-size:13px;cursor:pointer;margin-top:4px;background:transparent;width:100%;font-family:inherit}
+.add-card:hover{background:#fff;color:#1a1a18}
+
+/* form */
+.form-wrap{border:1px dashed #ccc;border-radius:12px;padding:1rem 1.25rem;margin-bottom:10px;background:#fff}
+.form-wrap h3{font-size:14px;font-weight:600;margin-bottom:12px}
+.field{margin-bottom:10px}
+.field label{font-size:12px;color:#666;display:block;margin-bottom:4px}
+.field input,.field textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #ddd;font-size:13px;font-family:inherit;background:#fff}
+.field input:focus,.field textarea:focus{outline:none;border-color:#1d9e75}
+.field textarea{resize:vertical;min-height:54px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pill{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid #ddd;background:#fff;color:#666;cursor:pointer;font-family:inherit}
+.pill:hover{background:#f5f5f2}
+.pill.on{background:#e1f5ee;border-color:#5dcaa5;color:#085041}
+.di-list{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.di-row{display:flex;gap:6px;align-items:center}
+.di-row input{flex:1;padding:7px 10px;border-radius:8px;border:1px solid #ddd;font-size:13px;font-family:inherit;background:#fff}
+.di-row input:focus{outline:none;border-color:#1d9e75}
+.rm{font-size:18px;color:#aaa;background:none;border:none;cursor:pointer;padding:0 4px;line-height:1;font-family:inherit}
+.rm:hover{color:#1a1a18}
+.add-link{font-size:12px;color:#888;background:none;border:none;cursor:pointer;padding:4px 0;font-family:inherit}
+.add-link:hover{color:#1a1a18}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+/* calendar */
+.cal-lbl{font-size:11px;font-weight:500;color:#aaa;letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:14px}
+.cal-hd{font-size:11px;font-weight:500;color:#aaa;text-align:center;padding:4px 0}
+.cal-d{min-height:34px;border-radius:8px;border:1px solid #e0dfd9;padding:3px 4px;background:#fff}
+.cal-d.dim{opacity:.3}
+.cal-d.ev{border-color:#5dcaa5;background:#e1f5ee}
+.cal-d.now{border-color:#7f77dd;border-width:2px}
+.cal-dn{font-size:11px;color:#888}
+.cal-dot{width:5px;height:5px;border-radius:50%;background:#1d9e75;margin-top:2px}
+.ev-card{display:flex;gap:12px;padding:10px 14px;border-radius:10px;border:1px solid #e0dfd9;margin-bottom:8px;background:#fff}
+.ev-dt{min-width:34px;text-align:center}
+.ev-day{font-size:18px;font-weight:600}
+.ev-mo{font-size:10px;color:#aaa}
+
+/* misc */
+.empty{font-size:14px;color:#aaa;padding:.75rem 0}
+.note{font-size:12px;color:#aaa;padding:8px 10px;border-radius:8px;background:#f5f5f2;margin-top:8px;border:1px solid #e0dfd9}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a18;color:#fff;font-size:13px;padding:10px 20px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1}
+.back{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#aaa;text-decoration:none;margin-bottom:1rem}
+.back:hover{color:#1d9e75}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}.date-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<a class="back" href="https://zoemembership-cyber.github.io/zb-dashboard/" target="_blank">
+  <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5H5L2.5 6.5l2.5 5h3l2.5-5z"/></svg>
+  ZB Command Center
+</a>
+
+<div class="hdr">
+  <div class="logo">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1d9e75" stroke-width="1.5"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v4M13 2v4"/></svg>
+  </div>
+  <div class="hdr-text">
+    <h1>ZB Activities Hub</h1>
+    <p>Zoe Bayliss Cooperative · 636 Langdon St</p>
+  </div>
+  <div class="hdr-user" id="hdr-user"></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-n" id="sv">0</div><div class="stat-l">voting</div></div>
+  <div class="stat"><div class="stat-n" id="sa">0</div><div class="stat-l">approved</div></div>
+  <div class="stat"><div class="stat-n" id="ss">0</div><div class="stat-l">scheduled</div></div>
+  <div class="stat"><div class="stat-n" id="sp">0</div><div class="stat-l">participated</div></div>
+</div>
+
+<div class="gate" id="gate">
+  <h2>Who are you?</h2>
+  <p>Enter your name to propose activities, vote, and suggest dates.</p>
+  <div class="gate-row">
+    <input id="vname" type="text" placeholder="Your full name">
+    <button class="btn green" onclick="setVoter()">Enter</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="goTab('voting',this)">Voting</button>
+  <button class="tab" onclick="goTab('approved',this)">Approved</button>
+  <button class="tab" onclick="goTab('calendar',this)">Calendar</button>
+</div>
+
+<div id="tab-voting">Loading activities…</div>
+<div id="tab-approved" style="display:none"></div>
+<div id="tab-calendar" style="display:none"></div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var API     = 'https://script.google.com/macros/s/AKfycbzeDWqSPpb2n_Bl6ZFDooGRr1bSPLOkdQX_qqqaqBi0Cfp2WbvhnfGEyhvsuROtjgHIBQ/exec';
+var HP      = ['maría elia','maria elia'];
+var voter   = localStorage.getItem('zbv') || null;
+var acts    = [];
+var curtab  = 'voting';
+var addFor  = null;
+var fCat    = null, fMode = null, fDates = ['',''];
+
+var CATS  = {garden:'Gardening',tech:'Technology',arts:'Arts',wellness:'Wellness',cooking:'Cooking',language:'Languages',other:'Other'};
+var MODES = {presencial:'In person',online:'Online',hibrida:'Hybrid'};
+
+function hp(){ return voter && HP.some(function(n){ return voter.toLowerCase().includes(n); }); }
+function x(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function uniq(){ var s={}; acts.forEach(function(a){ a.interest.forEach(function(v){ s[v]=1; }); a.dates.forEach(function(d){ d.votes.forEach(function(v){ s[v]=1; }); }); }); return Object.keys(s).length; }
+function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2800); }
+
+// ── JSONP ──────────────────────────────────────────────────────────────────────
+function call(payload, cb){
+  var id  = '_zb' + Date.now() + Math.floor(Math.random()*9999);
+  var el  = document.createElement('script');
+  var done = false;
+
+  var cleanup = function(){ done=true; delete window[id]; el.parentNode&&el.parentNode.removeChild(el); };
+  var timer = setTimeout(function(){ if(done) return; cleanup(); toast('Timed out. Make sure Apps Script is published for "Anyone".'); }, 12000);
+
+  window[id] = function(data){ clearTimeout(timer); cleanup(); cb(data); };
+
+  el.onerror = function(){ clearTimeout(timer); cleanup(); toast('Could not reach Apps Script. Check the URL and permissions.'); };
+
+  var qs = 'callback=' + id + '&t=' + Date.now();
+  if(payload) qs += '&payload=' + encodeURIComponent(JSON.stringify(payload));
+  el.src = API + '?' + qs;
+  document.body.appendChild(el);
+}
+
+function load(cb){
+  call(null, function(d){ if(d&&d.ok){ acts=d.data||[]; cb&&cb(); } else toast('Error loading data.'); });
+}
+function send(body, cb){
+  call(body, function(d){ if(d&&d.ok){ acts=d.data||[]; render(); cb&&cb(d.result); } else toast('Error saving.'); });
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────────
+function stats(){
+  document.getElementById('sv').textContent = acts.filter(function(a){ return a.phase==='voting'; }).length;
+  document.getElementById('sa').textContent = acts.filter(function(a){ return a.phase==='approved'; }).length;
+  document.getElementById('ss').textContent = acts.filter(function(a){ return a.phase==='scheduled'; }).length;
+  document.getElementById('sp').textContent = uniq();
+}
+
+// ── Card builder ───────────────────────────────────────────────────────────────
+function dateSec(a){
+  if(!a.dates||!a.dates.length) return '';
+  var maxV = Math.max.apply(null,a.dates.map(function(d){ return d.votes.length; }))||1;
+  var bi   = a.dates.reduce(function(bi,d,i){ return d.votes.length>a.dates[bi].votes.length?i:bi; },0);
+  var conf = a.phase==='scheduled'&&a.chosenDate;
+  var wid  = conf ? a.chosenDate : (a.dates[bi]?a.dates[bi].id:null);
+
+  var h = '<div class="date-sec"><div class="date-sec-lbl">Date voting</div><div class="date-grid">';
+  a.dates.forEach(function(d){
+    var mine = voter&&d.votes.indexOf(voter)>=0;
+    var win  = d.id===wid&&(a.phase==='approved'||conf);
+    var pct  = Math.round(d.votes.length/maxV*100);
+    h += '<div class="dopt'+(mine?' mine':'')+(win?' top':'')+'" onclick="vDate(\''+a.id+'\',\''+d.id+'\')">';
+    if(win) h += '<div class="top-lbl">'+(conf?'confirmed':'top')+'</div>';
+    h += '<div class="dopt-lbl">'+x(d.label)+'</div>';
+    if(d.time) h += '<div class="dopt-time">'+x(d.time)+'</div>';
+    h += '<div class="dopt-cnt">'+d.votes.length+' vote'+(d.votes.length!==1?'s':'')+(mine?' · you':'')+'</div>';
+    h += '<div class="dopt-bar"><div class="dopt-fill" style="width:'+pct+'%"></div></div></div>';
+  });
+  h += '</div>';
+
+  if(!conf&&(a.phase==='voting'||a.phase==='approved')){
+    if(addFor===a.id){
+      h += '<div class="suggest-row"><input id="sl-'+a.id+'" placeholder="E.g. Sat May 10"><input id="st-'+a.id+'" placeholder="Time" style="max-width:90px"><button onclick="addDateSuggest(\''+a.id+'\')">Add</button><button onclick="cancelSuggest()">Cancel</button></div>';
+    } else if(voter){
+      h += '<button class="link" onclick="openSuggest(\''+a.id+'\')">+ Suggest a date</button>';
+    }
+  }
+  if(hp()&&a.phase==='approved'&&a.dates[bi]){
+    h += '<div style="margin-top:8px"><button class="btn purple" onclick="confirmDate(\''+a.id+'\',\''+a.dates[bi].id+'\')">Confirm top date</button></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function card(a){
+  var peers = acts.filter(function(p){ return p.phase===a.phase; });
+  var maxI  = Math.max.apply(null,peers.map(function(p){ return p.interest.length; }))||1;
+  var pct   = Math.round(a.interest.length/maxI*100);
+  var hasI  = voter&&a.interest.indexOf(voter)>=0;
+  var phMap = {voting:'b-voting',approved:'b-approved',scheduled:'b-scheduled'};
+  var phLbl = {voting:'Voting',approved:'Approved',scheduled:'On calendar'};
+
+  var h = '<div class="card">';
+  h += '<div class="card-head"><div class="card-title">'+x(a.title)+'</div><span class="badge '+phMap[a.phase]+'">'+phLbl[a.phase]+'</span></div>';
+  h += '<div class="card-desc">'+x(a.desc)+'</div>';
+  h += '<div class="meta"><span class="tag tag-'+a.cat+'">'+(CATS[a.cat]||a.cat)+'</span><span class="dot"></span>';
+  h += '<span>'+(MODES[a.mode]||a.mode)+'</span><span class="dot"></span><span>'+x(a.author)+'</span></div>';
+
+  if(a.phase==='voting'){
+    h += '<div class="int-row"><div class="int-info"><b>'+a.interest.length+'</b> interested';
+    if(a.interest.length) h += ' · '+a.interest.slice(0,3).join(', ')+(a.interest.length>3?' +more':'');
+    h += '</div><div class="btn-row">';
+    if(!voter)    h += '<button class="btn" onclick="promptGate()">Sign in to vote</button>';
+    else if(hasI) h += '<button class="btn on">I\'m in ✓</button>';
+    else          h += '<button class="btn" onclick="vInt(\''+a.id+'\')">I\'m in</button>';
+    if(hp()&&a.interest.length>=3) h += '<button class="btn green" onclick="approve(\''+a.id+'\')">Approve</button>';
+    h += '</div></div><div class="int-bar"><div class="int-fill" style="width:'+pct+'%"></div></div>';
+  } else if(a.phase==='approved'){
+    h += '<div class="int-row"><div class="int-info"><b>'+a.interest.length+'</b> interested · approved by HP</div>';
+    if(hp()) h += '<button class="btn green" onclick="schedule(\''+a.id+'\')">Add to calendar</button>';
+    h += '</div>';
+  } else {
+    var ch = a.chosenDate ? a.dates.find(function(d){ return d.id===a.chosenDate; }) : null;
+    h += '<div class="int-row"><div class="int-info">'+(ch?'<b>'+x(ch.label)+(ch.time?' · '+x(ch.time):'')+'</b>':'Date pending')+'</div>';
+    h += '<span style="font-size:12px;color:#085041;font-weight:600">On calendar ✓</span></div>';
+  }
+
+  h += dateSec(a)+'</div>';
+  return h;
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────────
+function renderVoting(){
+  var list = acts.filter(function(a){ return a.phase==='voting'; }).sort(function(a,b){ return b.interest.length-a.interest.length; });
+  var h = '';
+  if(!list.length) h = '<div class="empty">No proposals yet — be the first!</div>';
+  else list.forEach(function(a){ h += card(a); });
+  if(hp()&&list.length) h += '<div class="note">As HP you can approve activities with 3+ votes. Go to Approved to confirm the date and add to calendar.</div>';
+  h += '<div id="nfv"></div>';
+  h += '<button class="add-card" id="add-btn" onclick="showForm()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="6"/><path d="M7 4v6M4 7h6"/></svg>Propose activity</button>';
+  document.getElementById('tab-voting').innerHTML = h;
+}
+
+function renderApproved(){
+  var list = acts.filter(function(a){ return a.phase==='approved'; });
+  var h = '';
+  if(!list.length) h = '<div class="empty">No approved activities yet.</div>';
+  else list.forEach(function(a){ h += card(a); });
+  document.getElementById('tab-approved').innerHTML = h;
+}
+
+function renderCalendar(){
+  var sched = acts.filter(function(a){ return a.phase==='scheduled'; });
+  var evD = {};
+  sched.forEach(function(a){
+    var ch = a.chosenDate ? a.dates.find(function(d){ return d.id===a.chosenDate; }) : null;
+    if(ch){ var m=ch.label.match(/(\d+)/); if(m) evD[parseInt(m[1])]=true; }
+  });
+  var dn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var h = '<div class="cal-lbl">April 2026</div><div class="cal-grid">';
+  dn.forEach(function(d){ h += '<div class="cal-hd">'+d+'</div>'; });
+  for(var i=0;i<3;i++) h += '<div class="cal-d dim"><div class="cal-dn">'+(29+i)+'</div></div>';
+  for(var d=1;d<=30;d++){
+    var c='cal-d'+(evD[d]?' ev':'')+(d===12?' now':'');
+    h += '<div class="'+c+'"><div class="cal-dn">'+d+'</div>'+(evD[d]?'<div class="cal-dot"></div>':'')+'</div>';
+  }
+  for(var i=1;i<=4;i++) h += '<div class="cal-d dim"><div class="cal-dn">'+i+'</div></div>';
+  h += '</div><div class="cal-lbl" style="margin-top:1.25rem">Scheduled</div>';
+  if(!sched.length) h += '<div class="empty">Nothing on the calendar yet.</div>';
+  sched.forEach(function(a){
+    var ch = a.chosenDate ? a.dates.find(function(d){ return d.id===a.chosenDate; }) : (a.dates[0]||null);
+    var dn2 = ch ? ch.label.match(/(\d+)/) : null;
+    h += '<div class="ev-card"><div class="ev-dt"><div class="ev-day">'+(dn2?dn2[1]:'?')+'</div><div class="ev-mo">Apr</div></div>';
+    h += '<div><div style="font-size:14px;font-weight:600">'+x(a.title)+'</div>';
+    h += '<div style="font-size:12px;color:#888;margin-top:2px">'+(ch?x(ch.time)+' · ':'')+( MODES[a.mode]||a.mode)+'</div>';
+    h += '<div style="margin-top:4px"><span class="tag tag-'+a.cat+'">'+(CATS[a.cat]||a.cat)+'</span></div>';
+    h += '</div></div>';
+  });
+  document.getElementById('tab-calendar').innerHTML = h;
+}
+
+function render(){ renderVoting(); renderApproved(); renderCalendar(); stats(); }
+
+// ── Actions ────────────────────────────────────────────────────────────────────
+function vInt(id){ if(!voter) return; toast('Saving…'); send({action:'voteInterest',activityId:id,voter:voter}); }
+function vDate(id,did){ if(!voter) return; toast('Saving…'); send({action:'voteDate',activityId:id,dateId:did,voter:voter}); }
+function openSuggest(id){ addFor=id; render(); }
+function cancelSuggest(){ addFor=null; render(); }
+function addDateSuggest(id){
+  var l=(document.getElementById('sl-'+id)||{}).value||'';
+  var t=(document.getElementById('st-'+id)||{}).value||'';
+  if(!l.trim()){ toast('Enter a date'); return; }
+  toast('Adding…'); send({action:'addDate',activityId:id,label:l.trim(),time:t.trim(),voter:voter},function(){ addFor=null; });
+}
+function approve(id){ if(!hp()) return; toast('Approving…'); send({action:'approve',activityId:id},function(){ goTab('approved',document.querySelectorAll('.tab')[1]); }); }
+function confirmDate(id,did){ if(!hp()) return; toast('Confirming…'); send({action:'confirmDate',activityId:id,dateId:did}); }
+function schedule(id){
+  if(!hp()) return;
+  var a = acts.find(function(z){ return z.id===id; });
+  var best = a&&a.chosenDate ? a.chosenDate : (a&&a.dates.length ? a.dates.reduce(function(b,d){ return d.votes.length>b.votes.length?d:b; },a.dates[0]).id : null);
+  toast('Adding to calendar…'); send({action:'schedule',activityId:id,dateId:best},function(){ goTab('calendar',document.querySelectorAll('.tab')[2]); });
+}
+
+// ── Form ───────────────────────────────────────────────────────────────────────
+function showForm(){ if(!voter){ promptGate(); return; } fCat=null; fMode=null; fDates=['','']; document.getElementById('add-btn').style.display='none'; drawForm(); }
+function drawForm(){
+  var rows = fDates.map(function(v,i){ return '<div class="di-row"><input type="text" placeholder="E.g. Sat May 10 · 6pm" value="'+x(v)+'" id="fd'+i+'"><button class="rm" onclick="rmD('+i+')">×</button></div>'; }).join('');
+  document.getElementById('nfv').innerHTML =
+    '<div class="form-wrap"><h3>New activity proposal</h3>'+
+    '<div class="field"><label>Activity name *</label><input type="text" id="ft" placeholder="E.g. Pottery workshop"></div>'+
+    '<div class="field"><label>Description</label><textarea id="fd" placeholder="What, where, who facilitates?"></textarea></div>'+
+    '<div class="field"><label>Category *</label><div class="pills">'+Object.keys(CATS).map(function(c){ return '<button class="pill" data-t="cat" data-v="'+c+'" onclick="pickF(this)">'+(CATS[c])+'</button>'; }).join('')+'</div></div>'+
+    '<div class="field"><label>Format *</label><div class="pills">'+Object.keys(MODES).map(function(m){ return '<button class="pill" data-t="mode" data-v="'+m+'" onclick="pickF(this)">'+(MODES[m])+'</button>'; }).join('')+'</div></div>'+
+    '<div class="field"><label>Possible dates (residents will vote)</label><div class="di-list" id="di-list">'+rows+'</div><button class="add-link" onclick="addD()">+ Add date</button></div>'+
+    '<div class="form-actions"><button class="btn" onclick="cancelForm()">Cancel</button><button class="btn green" id="sbtn" onclick="submitForm()">Publish</button></div>'+
+    '</div>';
+}
+function pickF(btn){ var t=btn.dataset.t,v=btn.dataset.v; if(t==='cat') fCat=v; if(t==='mode') fMode=v; document.querySelectorAll('[data-t="'+t+'"]').forEach(function(b){ b.classList.remove('on'); }); btn.classList.add('on'); }
+function saveDates(){ fDates=[]; document.querySelectorAll('#di-list input').forEach(function(i){ fDates.push(i.value); }); }
+function addD(){ saveDates(); fDates.push(''); drawForm(); }
+function rmD(i){ saveDates(); fDates.splice(i,1); if(!fDates.length) fDates.push(''); drawForm(); }
+function submitForm(){
+  saveDates();
+  var title=(document.getElementById('ft')||{}).value||'';
+  var desc=(document.getElementById('fd')||{}).value||'';
+  if(!title.trim()||!fCat||!fMode){ toast('Fill in all required fields (name, category, format)'); return; }
+  var dates=fDates.filter(function(s){ return s.trim(); }).map(function(s){ var p=s.split('·'); return {label:p[0].trim(),time:p[1]?p[1].trim():''}; });
+  var btn=document.getElementById('sbtn'); if(btn){ btn.disabled=true; btn.textContent='Publishing…'; }
+  send({action:'addActivity',author:voter,cat:fCat,title:title.trim(),desc:desc.trim()||'No description.',mode:fMode,dates:dates},function(){ fCat=null; fMode=null; fDates=['','']; cancelForm(); });
+}
+function cancelForm(){ var n=document.getElementById('nfv'); if(n) n.innerHTML=''; var b=document.getElementById('add-btn'); if(b) b.style.display='flex'; }
+
+// ── Nav & auth ─────────────────────────────────────────────────────────────────
+function goTab(t,btn){ curtab=t; ['voting','approved','calendar'].forEach(function(n){ document.getElementById('tab-'+n).style.display=n===t?'block':'none'; }); document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('on'); }); if(btn) btn.classList.add('on'); }
+function promptGate(){ document.getElementById('gate').scrollIntoView({behavior:'smooth'}); document.getElementById('vname').focus(); }
+function setVoter(){
+  var v=document.getElementById('vname').value.trim(); if(!v) return;
+  voter=v; localStorage.setItem('zbv',v);
+  document.getElementById('gate').style.display='none';
+  document.getElementById('hdr-user').innerHTML='<b>'+x(v)+'</b><span onclick="resetVoter()">change</span>';
+  render();
+}
+function resetVoter(){
+  voter=null; localStorage.removeItem('zbv'); fCat=null; fMode=null; addFor=null;
+  document.getElementById('gate').style.display='block';
+  document.getElementById('vname').value='';
+  document.getElementById('hdr-user').innerHTML='';
+  render();
+}
+
+// ── Boot ───────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function(){
+  if(voter){
+    document.getElementById('gate').style.display='none';
+    document.getElementById('hdr-user').innerHTML='<b>'+x(voter)+'</b><span onclick="resetVoter()">change</span>';
+  }
+  document.getElementById('vname').addEventListener('keydown',function(e){ if(e.key==='Enter') setVoter(); });
+  load(function(){ render(); });
+});
+</script>
+</body>
+</html>
